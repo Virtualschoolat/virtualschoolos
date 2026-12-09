@@ -37,7 +37,6 @@ apt-get install -y --no-install-recommends \
   libgl1-mesa-dri mesa-vulkan-drivers pipewire-audio wireplumber pulseaudio-utils \
   fonts-noto-core fonts-noto-color-emoji fonts-dejavu fonts-liberation2 fonts-liberation \
   plymouth plymouth-label plymouth-theme-spinner \
-  epiphany-browser \
   libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-de \
   cups system-config-printer \
   language-pack-de language-pack-gnome-de hunspell-de-at hyphen-de \

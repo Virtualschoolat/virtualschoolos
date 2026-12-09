@@ -1,6 +1,6 @@
 title-text: ""
 desktop-image: "background.png"
-desktop-color: "#1F2A22"
+desktop-color: "#1D2A12"
 terminal-font: "Unifont Regular 16"
 
 + boot_menu {
@@ -9,9 +9,9 @@ terminal-font: "Unifont Regular 16"
   width = 60%
   height = 40%
   item_font = "Unifont Regular 16"
-  item_color = "#B8C4BA"
+  item_color = "#E5EBEC"
   selected_item_font = "Unifont Regular 16"
-  selected_item_color = "#7BD152"
+  selected_item_color = "#99BF39"
   item_height = 30
   item_spacing = 8
   icon_width = 0
@@ -26,6 +26,6 @@ terminal-font: "Unifont Regular 16"
   align = "center"
   id = "__timeout__"
   text = "Automatischer Start in %d Sekunden"
-  color = "#8A968C"
+  color = "#A2AEB2"
   font = "Unifont Regular 16"
 }

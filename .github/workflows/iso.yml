@@ -1,0 +1,83 @@
+name: ISO bauen
+
+# Baut out/virtualschool-os-24.04-amd64.iso wie im README beschrieben und legt es als Artefakt ab.
+# Fernwartungsagent: braucht das Secret FERNWARTUNG_TOKEN (Lesezugriff auf Virtualschoolat/fernwartung),
+# sonst wird die ISO ohne Fernwartung gebaut.
+on:
+  workflow_dispatch:
+    inputs:
+      fernwartung_ref:
+        description: Branch im Repo fernwartung (Linux-Agent)
+        default: main
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      FW_TOKEN: ${{ secrets.FERNWARTUNG_TOKEN }}
+    steps:
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+          sudo docker image prune -af || true
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Fernwartung auschecken
+        id: fw
+        if: ${{ env.FW_TOKEN != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: Virtualschoolat/fernwartung
+          ref: ${{ inputs.fernwartung_ref }}
+          token: ${{ secrets.FERNWARTUNG_TOKEN }}
+          path: fernwartung
+
+      - name: Fernwartungsagent bauen
+        if: ${{ steps.fw.outcome == 'success' }}
+        run: |
+          cd fernwartung
+          installer/linux/build-deb.sh
+          mkdir -p ../pakete && cp dist/vs-agent_*.deb ../pakete/
+
+      - name: Werkzeuge
+        run: sudo apt-get update && sudo apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools librsvg2-bin
+
+      - name: Grundsystem (debootstrap)
+        run: |
+          sudo debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse noble chroot http://archive.ubuntu.com/ubuntu/
+          for d in dev dev/pts proc sys run; do sudo mount --bind /$d chroot/$d; done
+          sudo cp /etc/resolv.conf chroot/etc/
+
+      - name: 10 Pakete
+        run: sudo cp scripts/10-packages.sh chroot/tmp/ && sudo chroot chroot bash /tmp/10-packages.sh
+
+      - name: 15 Programme
+        run: sudo cp scripts/15-apps.sh chroot/tmp/ && sudo chroot chroot bash /tmp/15-apps.sh
+
+      - name: 20 Branding
+        run: sudo cp -r branding chroot/tmp/ && sudo cp scripts/20-branding.sh chroot/tmp/ && sudo chroot chroot bash /tmp/20-branding.sh
+
+      - name: 25 Sitzung
+        run: sudo cp scripts/25-sitzung.sh chroot/tmp/ && sudo chroot chroot bash /tmp/25-sitzung.sh
+
+      - name: 26 Fernwartung
+        run: |
+          sudo mkdir -p chroot/tmp/pakete
+          if ls pakete/vs-agent_*.deb >/dev/null 2>&1; then sudo cp pakete/vs-agent_*.deb chroot/tmp/pakete/; fi
+          sudo cp scripts/26-fernwartung.sh chroot/tmp/ && sudo chroot chroot bash /tmp/26-fernwartung.sh
+
+      - name: 30 ISO
+        run: |
+          sudo bash scripts/30-iso.sh
+          sudo rm -rf chroot image
+          ls -lh out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virtualschool-os-iso
+          path: out/
+          compression-level: 0
+          retention-days: 14

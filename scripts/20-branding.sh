@@ -4,7 +4,9 @@ set -e
 B=/tmp/branding
 S=/usr/share/virtualschool
 mkdir -p $S /usr/share/backgrounds/virtualschool /opt/virtualschool/crafter/installers
-cp $B/logo.svg $B/logo-*.png $S/
+cp $B/logo-*.png $S/
+# Logo „make IT simple and secure“ und Bildmarke (wie ServerApp Web) für Programme und Dokumente
+cp $B/quelle/virtualschool-logo-secure.png $B/quelle/virtualschool-logo.png $B/quelle/virtualschool-mark-weiss.svg $S/
 cp $B/wallpaper.png /usr/share/backgrounds/virtualschool/virtualschool.png
 cp $B/logo-256.png /usr/share/pixmaps/virtualschool.png
 
@@ -51,7 +53,7 @@ cat > /etc/dconf/db/local.d/00-virtualschool <<'EOF'
 picture-uri='file:///usr/share/backgrounds/virtualschool/virtualschool.png'
 picture-uri-dark='file:///usr/share/backgrounds/virtualschool/virtualschool.png'
 picture-options='zoom'
-primary-color='#1F2A22'
+primary-color='#1D2A12'
 
 [org/gnome/desktop/screensaver]
 picture-uri='file:///usr/share/backgrounds/virtualschool/virtualschool.png'
@@ -65,7 +67,7 @@ clock-show-weekday=true
 sources=[('xkb', 'at+nodeadkeys')]
 
 [org/gnome/shell]
-favorite-apps=['org.gnome.Epiphany.desktop', 'org.gnome.Nautilus.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'org.gnome.Terminal.desktop']
+favorite-apps=['firefox.desktop', 'microsoft-edge.desktop', 'vs-teams.desktop', 'vs-copilot.desktop', 'org.gnome.Evolution.desktop', 'org.gnome.Nautilus.desktop', 'ai.storyteller.wordcraft.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'vs-netztest.desktop', 'org.gnome.Terminal.desktop']
 enabled-extensions=['ubuntu-appindicators@ubuntu.com', 'ding@rastersoft.com']
 welcome-dialog-last-shown-version='99'
 
@@ -103,14 +105,14 @@ ImageDir=/usr/share/plymouth/themes/virtualschool
 ScriptFile=/usr/share/plymouth/themes/virtualschool/virtualschool.script
 EOF
 cat > $T/virtualschool.script <<'EOF'
-Window.SetBackgroundTopColor(0.12, 0.165, 0.133);
-Window.SetBackgroundBottomColor(0.18, 0.23, 0.19);
+Window.SetBackgroundTopColor(0.2, 0.282, 0.059);
+Window.SetBackgroundBottomColor(0.114, 0.165, 0.071);
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
 logo.x = Window.GetWidth()/2 - logo.image.GetWidth()/2;
 logo.y = Window.GetHeight()/2 - logo.image.GetHeight()/2 - 30;
 logo.sprite.SetPosition(logo.x, logo.y, 1);
-t = Image.Text("virtualschool", 1, 1, 1, 1, "Sans 20");
+t = Image.Text("make IT simple", 0.6, 0.749, 0.224, 1, "Sans 18");
 ts = Sprite(t); ts.SetPosition(Window.GetWidth()/2 - t.GetWidth()/2, logo.y + logo.image.GetHeight() + 24, 1);
 logo.sprite.SetOpacity(1);
 EOF
@@ -144,6 +146,21 @@ Exec=/usr/local/bin/vs-crafter %f
 Icon=wine
 NoDisplay=true
 MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-installer;
+EOF
+update-desktop-database /usr/share/applications || true
+
+# --- Netzwerk testen (ping) ---
+install -m 755 $B/vs-netztest /usr/local/bin/vs-netztest
+cat > /usr/share/applications/vs-netztest.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Netzwerk testen
+Comment=Verbindung zu Router, Internet und Namensauflösung prüfen (ping)
+Exec=/usr/local/bin/vs-netztest
+Icon=network-workgroup
+Terminal=false
+Categories=Network;System;
+Keywords=ping;Netzwerk;Internet;WLAN;Verbindung;
 EOF
 update-desktop-database /usr/share/applications || true
 

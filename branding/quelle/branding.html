@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Vorlage für Hintergrund, GRUB-Bild und Anmelde-Logo von Virtualschool OS.
+     Gestaltung wie die Anmeldeseite der ServerApp Web (serverapp-web-app, Services/Anmeldung.cs):
+     Hintergrundbild, Verlauf, Bildmarke weiß, „make IT simple“ mit „and secure“ in Schreibschrift.
+     Gerendert von scripts/branding-render.py; ?art=hintergrund|grub|gdm -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Caveat";font-weight:400 700;src:url("fonts/caveat-latin-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Caveat";font-weight:400 700;src:url("fonts/caveat-latin-ext-wght-normal.woff2") format("woff2-variations");unicode-range:U+0100-02AF}
+@font-face{font-family:"Figtree";font-weight:300 900;src:url("fonts/figtree-latin-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Figtree";font-weight:300 900;src:url("fonts/figtree-latin-ext-wght-normal.woff2") format("woff2-variations");unicode-range:U+0100-02AF}
+:root{--gruen:#99BF39}
+*{box-sizing:border-box}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden}
+body{font-family:"Figtree",sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.bild{position:fixed;inset:0;background:#1d2a12 url("virtualschool-hintergrund.jpg") 0 0/max(130vw,231.2vh) auto no-repeat}
+.bild::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(10,20,6,.15) 0%,rgba(10,20,6,.05) 45%,rgba(10,20,6,.45) 100%)}
+.logo{display:flex;align-items:center;gap:.32em;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.logo img{width:2em;height:2em}
+.logo small{display:block;font-size:.59em;font-weight:600;color:var(--gruen);letter-spacing:.02em}
+.leitsatz{display:inline-flex;flex-direction:column;font-weight:800;letter-spacing:-.025em;line-height:1.12}
+.secure{display:inline-block;font-family:"Caveat",cursive;font-weight:700;font-size:.72em;letter-spacing:0;color:var(--gruen);
+  transform:rotate(-8deg);transform-origin:right center;margin:-.38em -.1em 0 0;white-space:nowrap;align-self:flex-end}
+
+/* Desktop-Hintergrund: Marke unten links (oben links liegen die Desktop-Symbole) */
+.hintergrund .marke{position:fixed;left:4.2vw;bottom:7vh;display:flex;flex-direction:column;gap:4.2vh}
+.hintergrund .logo{font-size:max(22px,1.45vw)}
+.hintergrund .leitsatz{font-size:max(54px,3.6vw)}
+.hintergrund .fuss{font-size:max(13px,.85vw);color:rgba(255,255,255,.55)}
+
+/* GRUB: Menü in der Mitte, Marke unten */
+.grub .marke{position:fixed;left:0;right:0;bottom:5.5vh;display:flex;justify-content:center}
+.grub .logo{font-size:26px}
+.grub .titel{position:fixed;left:0;right:0;top:8vh;text-align:center}
+.grub .leitsatz{font-size:40px}
+
+/* Anmeldebildschirm (GDM): nur Logo, durchsichtig */
+.gdm .bild{display:none}
+.gdm body,.gdm{background:transparent}
+.gdm .marke{position:fixed;inset:0;display:flex;align-items:center;padding-left:4px}
+.gdm .logo{font-size:30px}
+</style></head>
+<body>
+<div class="bild"></div>
+<div class="marke" id="marke"></div>
+<script>
+const art = new URLSearchParams(location.search).get("art") || "hintergrund";
+document.documentElement.className = art;
+const logo = '<div class="logo"><img src="virtualschool-mark-weiss.svg" alt=""><span>Virtualschool<small>make IT simple</small></span></div>';
+const leitsatz = '<span class="leitsatz">make IT simple<span class="secure">and secure</span></span>';
+const m = document.getElementById("marke");
+if (art === "hintergrund") {
+  m.innerHTML = logo + '<div>' + leitsatz + '</div><div class="fuss">Virtualschool OS · Virtualschool</div>';
+} else if (art === "grub") {
+  m.innerHTML = logo;
+} else {
+  m.innerHTML = logo;
+}
+</script>
+</body></html>
