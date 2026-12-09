@@ -37,6 +37,12 @@ cp scripts/26-fernwartung.sh chroot/tmp/ && chroot chroot bash /tmp/26-fernwartu
 bash scripts/30-iso.sh      # -> out/virtualschool-os-24.04-amd64.iso
 ```
 
+### Bauen über GitHub Actions
+
+Workflow **„ISO bauen“** (Actions › ISO bauen › Run workflow) baut dieselben Schritte auf einem GitHub-Runner und legt
+`virtualschool-os-24.04-amd64.iso` als Artefakt ab (14 Tage). Für den Fernwartungsagenten braucht das Repo das Secret
+`FERNWARTUNG_TOKEN` (Lesezugriff auf Virtualschoolat/fernwartung); fehlt es, wird ohne Fernwartung gebaut.
+
 ## Programme
 
 | Programm | Quelle | Hinweis |
