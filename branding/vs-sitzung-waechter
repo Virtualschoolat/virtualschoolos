@@ -1,0 +1,51 @@
+#!/bin/bash
+# Virtualschool – Leerlauf-Wächter (läuft in jeder GNOME-Sitzung per Autostart)
+# Liest die zentrale Richtlinie /etc/virtualschool/sitzung.conf:
+#   AKTION=sperren|abmelden|aus
+#   LEERLAUF_MINUTEN=<Zahl>
+#   WARNUNG_SEKUNDEN=<Zahl>   (nur bei abmelden)
+#   AUSNAHME_GRUPPE=<Gruppe> (Mitglieder sind ausgenommen, leer = keine)
+
+CONF=/etc/virtualschool/sitzung.conf
+warned=0
+
+idle_ms() {
+  gdbus call --session --dest org.gnome.Mutter.IdleMonitor \
+    --object-path /org/gnome/Mutter/IdleMonitor/Core \
+    --method org.gnome.Mutter.IdleMonitor.GetIdletime 2>/dev/null \
+    | sed -E 's/^\(uint64 ([0-9]+),\)$/\1/'
+}
+
+session_alive() {
+  gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+    --method org.freedesktop.DBus.NameHasOwner org.gnome.SessionManager 2>/dev/null | grep -q true
+}
+
+while true; do
+  # Sitzung beendet -> Wächter beenden
+  session_alive || exit 0
+  AKTION=aus; LEERLAUF_MINUTEN=15; WARNUNG_SEKUNDEN=60; AUSNAHME_GRUPPE=
+  [ -r "$CONF" ] && . "$CONF"
+
+  if [ -n "$AUSNAHME_GRUPPE" ] && id -nG | tr ' ' '\n' | grep -qx "$AUSNAHME_GRUPPE"; then
+    AKTION=aus
+  fi
+
+  if [ "$AKTION" = abmelden ]; then
+    ms=$(idle_ms); ms=${ms:-0}
+    limit=$(( LEERLAUF_MINUTEN * 60000 ))
+    warn_at=$(( limit - WARNUNG_SEKUNDEN * 1000 ))
+    if [ "$ms" -ge "$limit" ]; then
+      gnome-session-quit --logout --no-prompt --force || loginctl terminate-session "$XDG_SESSION_ID"
+      exit 0
+    elif [ "$ms" -ge "$warn_at" ] && [ $warned -eq 0 ]; then
+      notify-send -u critical -i system-log-out "Automatische Abmeldung" \
+        "Ohne Aktivität wirst du in ${WARNUNG_SEKUNDEN} Sekunden abgemeldet. Nicht gespeicherte Arbeit geht verloren."
+      warned=1
+    elif [ "$ms" -lt "$warn_at" ]; then
+      warned=0
+    fi
+  fi
+  # Sperren übernimmt GNOME selbst (dconf idle-delay + lock-enabled)
+  sleep 10
+done

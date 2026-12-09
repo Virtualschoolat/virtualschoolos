@@ -1,0 +1,7 @@
+# Build-Ausgaben (nicht ins Repo)
+chroot/
+image/
+out/
+*.iso
+*.part
+*.log

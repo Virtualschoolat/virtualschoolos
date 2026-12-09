@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 215" width="215" height="215">
+  <!-- Nachbau nach Beschreibung: grüner, unterbrochener Ring mit grauem Punkt -->
+  <circle cx="107.5" cy="107.5" r="78" fill="none" stroke="#5BAA3C" stroke-width="24"
+          stroke-linecap="round" stroke-dasharray="400 90" transform="rotate(-62 107.5 107.5)"/>
+  <circle cx="107.5" cy="107.5" r="26" fill="#6D6E71"/>
+</svg>

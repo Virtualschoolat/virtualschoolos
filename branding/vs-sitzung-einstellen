@@ -1,0 +1,39 @@
+#!/bin/bash
+# Virtualschool – Admin-Oberfläche für die Sitzungsrichtlinie
+CONF=/etc/virtualschool/sitzung.conf
+T="Virtualschool – Sitzung bei Inaktivität"
+
+if [ "$(id -u)" -ne 0 ]; then
+  exec pkexec env DISPLAY="$DISPLAY" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" XAUTHORITY="$XAUTHORITY" "$0" "$@"
+fi
+
+AKTION=aus; LEERLAUF_MINUTEN=15; WARNUNG_SEKUNDEN=60; AUSNAHME_GRUPPE=
+[ -r "$CONF" ] && . "$CONF"
+
+sel=$(zenity --list --radiolist --title="$T" --width=480 --height=300 \
+  --text="Was soll nach längerer Inaktivität passieren?\nAktuell: $AKTION nach $LEERLAUF_MINUTEN Minuten" \
+  --column="" --column="Aktion" --column="Beschreibung" --hide-column=2 --print-column=2 \
+  $([ "$AKTION" = sperren ] && echo TRUE || echo FALSE) sperren "Nur sperren – Sitzung und offene Programme bleiben" \
+  $([ "$AKTION" = abmelden ] && echo TRUE || echo FALSE) abmelden "Abmelden – Sitzung wird beendet (mit Vorwarnung)" \
+  $([ "$AKTION" = aus ] && echo TRUE || echo FALSE) aus "Nichts tun") || exit 0
+[ -z "$sel" ] && exit 0
+
+min=$LEERLAUF_MINUTEN
+if [ "$sel" != aus ]; then
+  min=$(zenity --scale --title="$T" --text="Nach wie vielen Minuten ohne Aktivität?" \
+        --min-value=1 --max-value=240 --value="$LEERLAUF_MINUTEN" --step=1) || exit 0
+fi
+
+mkdir -p /etc/virtualschool
+cat > "$CONF" <<EOF
+# Virtualschool Sitzungsrichtlinie
+# AKTION: sperren | abmelden | aus
+AKTION=$sel
+LEERLAUF_MINUTEN=$min
+# Vorwarnung vor dem Abmelden in Sekunden
+WARNUNG_SEKUNDEN=$WARNUNG_SEKUNDEN
+# Mitglieder dieser Gruppe sind ausgenommen (leer = niemand)
+AUSNAHME_GRUPPE=$AUSNAHME_GRUPPE
+EOF
+out=$(/usr/local/sbin/vs-sitzung-anwenden 2>&1) && zenity --info --title="$T" --width=380 --text="$out" \
+  || zenity --error --title="$T" --text="$out"

@@ -1,0 +1,40 @@
+#!/bin/bash
+# Virtualschool – Sitzungsrichtlinie anwenden (als root)
+# Übersetzt /etc/virtualschool/sitzung.conf in gesperrte GNOME-Einstellungen.
+set -e
+CONF=/etc/virtualschool/sitzung.conf
+AKTION=aus; LEERLAUF_MINUTEN=15; WARNUNG_SEKUNDEN=60; AUSNAHME_GRUPPE=
+[ -r "$CONF" ] && . "$CONF"
+
+case "$AKTION" in sperren|abmelden|aus) ;; *) echo "AKTION ungültig: $AKTION" >&2; exit 1;; esac
+[[ "$LEERLAUF_MINUTEN" =~ ^[0-9]+$ ]] && [ "$LEERLAUF_MINUTEN" -ge 1 ] || { echo "LEERLAUF_MINUTEN ungültig" >&2; exit 1; }
+
+SEK=$(( LEERLAUF_MINUTEN * 60 ))
+if [ "$AKTION" = sperren ]; then LOCK=true; DELAY=$SEK
+elif [ "$AKTION" = abmelden ]; then LOCK=false; DELAY=$SEK
+else LOCK=false; DELAY=0; fi
+
+cat > /etc/dconf/db/local.d/10-virtualschool-sitzung <<EOF
+# Automatisch erzeugt von vs-sitzung-anwenden – nicht von Hand ändern
+[org/gnome/desktop/session]
+idle-delay=uint32 $DELAY
+
+[org/gnome/desktop/screensaver]
+lock-enabled=$LOCK
+lock-delay=uint32 0
+EOF
+
+mkdir -p /etc/dconf/db/local.d/locks
+cat > /etc/dconf/db/local.d/locks/10-virtualschool-sitzung <<'EOF'
+/org/gnome/desktop/session/idle-delay
+/org/gnome/desktop/screensaver/lock-enabled
+/org/gnome/desktop/screensaver/lock-delay
+EOF
+
+if [ "$AKTION" = sperren ]; then
+  # Sperren ausdrücklich erlauben (das Live-System schaltet es sonst ab)
+  printf '\n[org/gnome/desktop/lockdown]\ndisable-lock-screen=false\n' >> /etc/dconf/db/local.d/10-virtualschool-sitzung
+  echo /org/gnome/desktop/lockdown/disable-lock-screen >> /etc/dconf/db/local.d/locks/10-virtualschool-sitzung
+fi
+dconf update
+echo "Richtlinie aktiv: $AKTION nach $LEERLAUF_MINUTEN Min. (gilt ab der nächsten Anmeldung)"

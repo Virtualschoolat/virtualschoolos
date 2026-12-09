@@ -1,0 +1,57 @@
+#!/bin/bash
+# Virtualschool – Crafter-Programme (Worksheet Crafter u. a.) unter Wine installieren
+# Installer-Quellen: /opt/virtualschool/crafter/installers/*.exe|*.msi oder Dateiauswahl
+
+export WINEPREFIX="${WINEPREFIX:-$HOME/.local/share/virtualschool/wine}"
+export WINEARCH=win64
+export WINEDEBUG=-all
+INST_DIR=/opt/virtualschool/crafter/installers
+TITLE="Virtualschool – Windows-Programme"
+
+prepare_prefix() {
+  if [ ! -f "$WINEPREFIX/system.reg" ]; then
+    mkdir -p "$WINEPREFIX"
+    ( wineboot --init 2>/dev/null
+      wine reg add 'HKCU\Software\Wine' /v Version /d win10 /f >/dev/null 2>&1
+      wineserver -w ) | zenity --progress --pulsate --auto-close --no-cancel \
+        --title="$TITLE" --text="Windows-Umgebung wird vorbereitet …" 2>/dev/null
+  fi
+}
+
+run_installer() {
+  local f="$1"
+  case "${f,,}" in
+    *.msi) wine msiexec /i "$f" ;;
+    *)     wine "$f" ;;
+  esac
+  wineserver -w
+}
+
+prepare_prefix
+
+if [ -n "$1" ]; then
+  run_installer "$1"; exit
+fi
+
+mapfile -t found < <(find "$INST_DIR" -maxdepth 1 -type f \( -iname '*.exe' -o -iname '*.msi' \) 2>/dev/null | sort)
+
+if [ ${#found[@]} -gt 0 ]; then
+  args=()
+  for f in "${found[@]}"; do args+=(TRUE "$(basename "$f")"); done
+  sel=$(zenity --list --checklist --title="$TITLE" --width=520 --height=380 \
+        --text="Mitgelieferte Programme – zum Installieren auswählen:" \
+        --column="" --column="Installer" "${args[@]}" --separator=$'\n' \
+        --extra-button="Andere Datei …" 2>/dev/null)
+  rc=$?
+  if [ "$sel" = "Andere Datei …" ]; then
+    f=$(zenity --file-selection --title="Windows-Installer wählen" --file-filter='Installer | *.exe *.EXE *.msi *.MSI' 2>/dev/null) && run_installer "$f"
+  elif [ $rc -eq 0 ]; then
+    while IFS= read -r n; do [ -n "$n" ] && run_installer "$INST_DIR/$n"; done <<< "$sel"
+  fi
+else
+  f=$(zenity --file-selection --title="Windows-Installer wählen (z. B. Worksheet Crafter)" \
+        --file-filter='Installer | *.exe *.EXE *.msi *.MSI' 2>/dev/null) && run_installer "$f"
+fi
+
+zenity --info --title="$TITLE" --width=380 \
+  --text="Fertig. Installierte Programme findest du im App-Menü unter „Wine“." 2>/dev/null

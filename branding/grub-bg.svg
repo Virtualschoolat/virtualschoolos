@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">
+ <rect width="1024" height="768" fill="#1F2A22"/>
+ <g transform="translate(372,640)">
+  <circle cx="40" cy="40" r="30" fill="none" stroke="#5BAA3C" stroke-width="9" stroke-linecap="round" stroke-dasharray="154 35" transform="rotate(-62 40 40)"/>
+  <circle cx="40" cy="40" r="10" fill="#9A9B9E"/>
+  <text x="90" y="54" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="34" font-weight="600" fill="#FFFFFF">Virtualschool OS</text>
+ </g>
+</svg>
