@@ -1,0 +1,38 @@
+#!/bin/bash
+# Virtualschool – Netzwerk testen (ping): Gateway, Internet (IP), Namensauflösung
+# Aufruf ohne Argument: Standardziele; mit Argument: dieses Ziel anpingen
+TITLE="Virtualschool – Netzwerk testen"
+
+probe() { # $1 Bezeichnung, $2 Ziel
+  if [ -z "$2" ]; then printf '❔ %s: nicht ermittelbar\n' "$1"; return; fi
+  local out ms
+  if out=$(ping -c 3 -W 2 -q "$2" 2>&1); then
+    ms=$(sed -n 's|.*= [0-9.]*/\([0-9.]*\)/.*|\1|p' <<< "$out")
+    printf '✅ %s (%s): erreichbar, %s ms\n' "$1" "$2" "${ms:-?}"
+  else
+    printf '❌ %s (%s): nicht erreichbar\n' "$1" "$2"
+  fi
+}
+
+tests() {
+  if [ -n "$1" ]; then probe "Ziel" "$1"; return; fi
+  local gw ip4
+  gw=$(ip -4 route show default 2>/dev/null | awk '{print $3; exit}')
+  ip4=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $2": "$4}' | paste -sd ',' | sed 's/,/, /g')
+  printf 'Adresse: %s\n\n' "${ip4:-keine IPv4-Adresse}"
+  probe "Router/Gateway" "$gw"
+  probe "Internet" "1.1.1.1"
+  probe "Namensauflösung" "www.virtualschool.at"
+}
+
+if [ -t 1 ] || [ -z "$DISPLAY$WAYLAND_DISPLAY" ]; then
+  tests "$1"; exit
+fi
+
+tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
+tests "$1" > "$tmp" &
+pid=$!
+( while kill -0 $pid 2>/dev/null; do echo "#Teste Verbindung …"; sleep 0.5; done ) \
+  | zenity --progress --pulsate --auto-close --no-cancel --title="$TITLE" --text="Teste Verbindung …" 2>/dev/null
+wait $pid
+zenity --info --title="$TITLE" --width=460 --text="$(cat "$tmp")" 2>/dev/null

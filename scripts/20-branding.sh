@@ -65,7 +65,7 @@ clock-show-weekday=true
 sources=[('xkb', 'at+nodeadkeys')]
 
 [org/gnome/shell]
-favorite-apps=['org.gnome.Epiphany.desktop', 'org.gnome.Nautilus.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'org.gnome.Terminal.desktop']
+favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'ai.storyteller.wordcraft.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'vs-netztest.desktop', 'org.gnome.Terminal.desktop']
 enabled-extensions=['ubuntu-appindicators@ubuntu.com', 'ding@rastersoft.com']
 welcome-dialog-last-shown-version='99'
 
@@ -144,6 +144,21 @@ Exec=/usr/local/bin/vs-crafter %f
 Icon=wine
 NoDisplay=true
 MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-installer;
+EOF
+update-desktop-database /usr/share/applications || true
+
+# --- Netzwerk testen (ping) ---
+install -m 755 $B/vs-netztest /usr/local/bin/vs-netztest
+cat > /usr/share/applications/vs-netztest.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Netzwerk testen
+Comment=Verbindung zu Router, Internet und Namensauflösung prüfen (ping)
+Exec=/usr/local/bin/vs-netztest
+Icon=network-workgroup
+Terminal=false
+Categories=Network;System;
+Keywords=ping;Netzwerk;Internet;WLAN;Verbindung;
 EOF
 update-desktop-database /usr/share/applications || true
 
