@@ -42,7 +42,7 @@ apt-get install -y --no-install-recommends \
   cups system-config-printer \
   language-pack-de language-pack-gnome-de hunspell-de-at hyphen-de \
   wine wine64 wine32:i386 winetricks cabextract unzip p7zip-full zenity \
-  bash-completion nano less ca-certificates curl \
+  bash-completion nano less ca-certificates curl iputils-ping iproute2 \
   spice-vdagent xserver-xorg-core xserver-xorg-video-all xserver-xorg-input-all gnome-keyring libpam-gnome-keyring
 
 # Sprache/Zeit/Tastatur: Österreich
