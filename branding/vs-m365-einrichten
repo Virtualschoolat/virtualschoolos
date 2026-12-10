@@ -1,0 +1,83 @@
+#!/bin/bash
+# Virtualschool – Microsoft-365-Anmeldung einrichten (Admin)
+# Legt in /etc/himmelblau/himmelblau.conf die Domain der Schule, erlaubte Benutzer/Gruppen und Admin-Gruppen fest.
+# Ohne Oberfläche: vs-m365-einrichten --domain schule.at [--erlaubt ID,ID] [--admins ID,ID]
+T="Microsoft-365-Anmeldung (Admin)"
+CONF=/etc/himmelblau/himmelblau.conf
+GDM_DCONF=/etc/dconf/db/gdm.d/10-virtualschool-m365
+
+if [ "$(id -u)" != 0 ]; then
+  exec pkexec env DISPLAY="$DISPLAY" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" XAUTHORITY="$XAUTHORITY" "$0" "$@"
+fi
+
+# Wert eines Schlüssels in [global] (auskommentierte Zeilen zählen nicht)
+lesen() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$CONF" | tail -1; }
+
+# Schlüssel setzen, ersetzen oder (leerer Wert) entfernen
+setzen() {
+  local k=$1 v=$2
+  sed -i "/^[[:space:]]*$k[[:space:]]*=/d" "$CONF"
+  [ -n "$v" ] && sed -i "0,/^\[global\]/s//[global]\n$k = $v/" "$CONF"
+}
+
+# Domain: nur Buchstaben, Ziffern, Punkt, Bindestrich, mindestens ein Punkt
+domain_ok() { [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]]; }
+# Liste aus Objekt-IDs (GUID) bzw. UPNs, durch Komma getrennt
+liste_ok() { [ -z "$1" ] || [[ "$1" =~ ^[A-Za-z0-9@._-]+(,[A-Za-z0-9@._-]+)*$ ]]; }
+normal() { echo "$1" | tr -d '[:space:]'; }
+
+fehler() {
+  if [ -n "$GUI" ]; then zenity --error --title="$T" --width=420 --text="$1" 2>/dev/null; else echo "Fehler: $1" >&2; fi
+  exit 1
+}
+
+[ -f "$CONF" ] || fehler "$CONF fehlt – ist Himmelblau installiert?"
+
+DOMAIN=$(lesen domain); ERLAUBT=$(lesen pam_allow_groups); ADMINS=$(lesen sudo_groups)
+GUI=
+if [ $# -gt 0 ]; then
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --domain) DOMAIN=$2; shift 2 ;;
+      --erlaubt) ERLAUBT=$2; shift 2 ;;
+      --admins) ADMINS=$2; shift 2 ;;
+      *) echo "Aufruf: $0 [--domain schule.at] [--erlaubt ID,ID] [--admins ID,ID]" >&2; exit 2 ;;
+    esac
+  done
+else
+  GUI=1
+  out=$(zenity --forms --title="$T" --width=560 \
+    --text="Anmeldung am Gerät mit dem Schulkonto (Microsoft 365).\nGruppen als Objekt-ID aus Entra ID, mehrere durch Komma. Leer lassen = keine Einschränkung." \
+    --add-entry="Domain der Schule (z. B. schule.at) [bisher: ${DOMAIN:-keine}]" \
+    --add-entry="Nur diese Gruppen/Benutzer dürfen sich anmelden [bisher: ${ERLAUBT:-alle}]" \
+    --add-entry="Admin-Gruppen (sudo) [bisher: ${ADMINS:-keine}]" \
+    --separator="|" 2>/dev/null) || exit 0
+  IFS='|' read -r d e a <<< "$out"
+  # Leere Felder behalten den bisherigen Wert; „-“ löscht ihn
+  [ -n "$d" ] && DOMAIN=$d; [ -n "$e" ] && ERLAUBT=$e; [ -n "$a" ] && ADMINS=$a
+  [ "$ERLAUBT" = "-" ] && ERLAUBT=; [ "$ADMINS" = "-" ] && ADMINS=
+fi
+
+DOMAIN=$(normal "$DOMAIN" | tr 'A-Z' 'a-z'); ERLAUBT=$(normal "$ERLAUBT"); ADMINS=$(normal "$ADMINS")
+[ -n "$DOMAIN" ] || fehler "Bitte die Domain der Schule angeben."
+domain_ok "$DOMAIN" || fehler "„$DOMAIN“ ist keine gültige Domain."
+liste_ok "$ERLAUBT" || fehler "Erlaubte Gruppen/Benutzer: nur Objekt-IDs oder UPNs, durch Komma getrennt."
+liste_ok "$ADMINS" || fehler "Admin-Gruppen: nur Objekt-IDs, durch Komma getrennt."
+
+cp -p "$CONF" "$CONF.bak"
+setzen domain "$DOMAIN"
+setzen pam_allow_groups "$ERLAUBT"
+setzen sudo_groups "$ADMINS"
+
+# Hinweis am Anmeldebildschirm mit der Domain
+if [ -f "$GDM_DCONF" ]; then
+  sed -i "s|^banner-message-text=.*|banner-message-text='Anmeldung mit dem Schulkonto (Microsoft 365): name@$DOMAIN'|" "$GDM_DCONF"
+  dconf update 2>/dev/null || true
+fi
+
+systemctl restart himmelblaud.service himmelblaud-tasks.service 2>/dev/null || true
+sleep 2
+status=$(aad-tool status 2>&1 | head -5)
+
+msg="Gespeichert.\n\nDomain: $DOMAIN\nErlaubt: ${ERLAUBT:-alle Benutzer der Domain}\nAdmin-Gruppen: ${ADMINS:-keine}\n\nDienst: ${status:-unbekannt}\n\nGilt ab der nächsten Anmeldung. Sicherung: $CONF.bak"
+if [ -n "$GUI" ]; then zenity --info --title="$T" --width=460 --text="$msg" 2>/dev/null; else echo -e "$msg"; fi

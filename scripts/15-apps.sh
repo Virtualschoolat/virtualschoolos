@@ -1,5 +1,5 @@
 #!/bin/bash
-# Läuft IM chroot nach 10-packages.sh: Firefox (Mozilla-APT, ohne Snap), Microsoft Edge, Teams, Outlook und Copilot (Web-App), Evolution,
+# Läuft IM chroot nach 10-packages.sh: Firefox (Mozilla-APT, ohne Snap), Microsoft Edge, Google Chrome, Teams, Outlook und Copilot (Web-App), Evolution,
 # WordCraft (natives .deb) und Medienbearbeitung (GIMP, Shotcut, Audacity)
 set -e
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
@@ -65,6 +65,31 @@ cat > /etc/opt/edge/policies/managed/virtualschool.json <<'EOF'
   "HideFirstRunExperience": true,
   "DefaultBrowserSettingEnabled": false,
   "ApplicationLocaleValue": "de"
+}
+EOF
+
+# --- Google Chrome aus dem offiziellen Google-APT-Repo ---
+# Nur den Google-Signaturschlüssel (Linux Packages Signing Authority) übernehmen, nichts sonst aus der Datei
+GOOGLE_FP=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+G=$(mktemp -d)
+curl -fsSL https://dl.google.com/linux/linux_signing_key.pub -o $G/key.pub
+GNUPGHOME=$G gpg -q --import $G/key.pub 2>/dev/null
+GNUPGHOME=$G gpg --list-keys --with-colons $GOOGLE_FP | grep -q "^fpr:::::::::$GOOGLE_FP:" \
+  || { echo "Google-Schlüssel $GOOGLE_FP nicht in linux_signing_key.pub"; exit 1; }
+GNUPGHOME=$G gpg --export $GOOGLE_FP > /usr/share/keyrings/google-chrome.gpg
+rm -rf $G
+# Das Chrome-Paket soll die Quelle nicht selbst (ohne signed-by) neu anlegen
+printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' > /etc/default/google-chrome
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
+  > /etc/apt/sources.list.d/google-chrome.list
+apt-get update
+apt-get install -y google-chrome-stable
+mkdir -p /etc/opt/chrome/policies/managed
+cat > /etc/opt/chrome/policies/managed/virtualschool.json <<'EOF'
+{
+  "DefaultBrowserSettingEnabled": false,
+  "MetricsReportingEnabled": false,
+  "PromotionalTabsEnabled": false
 }
 EOF
 
