@@ -11,6 +11,7 @@ Fertiges ISO (nicht im Repo, zu groß): SharePoint/OneDrive `Virtualschool_Works
 | `scripts/10-packages.sh` | Pakete im chroot: Kernel, casper, GNOME, LibreOffice, Wine (64+32 Bit), ping/ip, Sprache de_AT |
 | `scripts/15-apps.sh` | Firefox (Mozilla-APT), Microsoft Edge (Microsoft-APT), Teams/Outlook/Copilot als Web-Apps, Evolution (Mail, Exchange/M365), GIMP, Shotcut, Audacity, WordCraft |
 | `scripts/25-sitzung.sh` | Sitzungsrichtlinie: nach Leerlauf sperren oder abmelden |
+| `scripts/27-m365-anmeldung.sh` | Anmeldung mit Microsoft-365-Konten (Himmelblau): GDM, sudo, Entra-Beitritt, SSO in Edge/Chrome/Firefox; Admin-App `vs-m365-einrichten` |
 | `scripts/26-fernwartung.sh` | Xorg statt Wayland, Fernwartungsagent (`vs-agent_*.deb` aus dem Repo fernwartung) |
 | `scripts/branding-render.py` | rendert Hintergrund, GRUB-Bild, Anmelde-Logo und Symbole aus `branding/quelle` (einmalig, Ergebnis im Repo) |
 | `scripts/20-branding.sh` | Systemname, Live-Benutzer, Hintergrund, Dock, GDM-Logo, Plymouth-Bootsplash, Wine-Werkzeug, „Netzwerk testen“ |
@@ -34,6 +35,7 @@ cp scripts/25-sitzung.sh chroot/tmp/ && chroot chroot bash /tmp/25-sitzung.sh
 # Fernwartung: Paket aus der Pipeline „Linux“ im Repo fernwartung (Artefakt vs-agent-linux)
 mkdir -p chroot/tmp/pakete && cp /pfad/vs-agent_*.deb chroot/tmp/pakete/
 cp scripts/26-fernwartung.sh chroot/tmp/ && chroot chroot bash /tmp/26-fernwartung.sh
+cp scripts/27-m365-anmeldung.sh chroot/tmp/ && chroot chroot bash /tmp/27-m365-anmeldung.sh
 bash scripts/30-iso.sh      # -> out/virtualschool-os-24.04-amd64.iso
 ```
 
@@ -49,6 +51,7 @@ Workflow **„ISO bauen“** (Actions › ISO bauen › Run workflow) baut diese
 |---|---|---|
 | Firefox (deutsch) | Mozilla-APT `packages.mozilla.org`, Vorrang vor Ubuntus Snap-Platzhalter | Standardbrowser, Richtlinien in `/etc/firefox/policies/policies.json` |
 | WordCraft 0.18.1 | GitHub-Release `storytold/wordcraft`, Prüfsumme fest in `15-apps.sh` | natives Linux-Programm (kein Wine), inkl. `wordcraft-cli`; öffnet .docx standardmäßig. Neue Version: `WC_VER`/`WC_SHA` anpassen (SHA256SUMS.txt des Releases) |
+| Google Chrome | Google-APT `dl.google.com` (nur der Schlüssel EB4C 1BFD … D38B 4796 wird übernommen) | Richtlinien in `/etc/opt/chrome/policies/managed/virtualschool.json` |
 | Microsoft Edge | Microsoft-APT `packages.microsoft.com` (Schlüssel-Fingerabdruck geprüft) | Richtlinien in `/etc/opt/edge/policies/managed/virtualschool.json` |
 | Microsoft Teams, Outlook, Copilot | Starter `vs-teams`, `vs-outlook`, `vs-copilot` | für Linux gibt es keine Desktop-Apps; Web-App als eigenes Fenster in Edge |
 | Evolution | Ubuntu | Mail, Kalender, Kontakte; `evolution-ews` für Exchange/Microsoft 365 (OAuth2) |
@@ -86,6 +89,19 @@ Das Logo „make IT simple and secure“ liegt im System unter `/usr/share/virtu
 Ändern: Dateien in `branding/quelle` tauschen bzw. `branding.html` anpassen, dann
 `python3 scripts/branding-render.py` (braucht python3-playwright mit Chromium oder Chrome), Schritt 20 und 30 erneut ausführen.
 
+## Anmeldung mit Microsoft 365
+
+Über [Himmelblau](https://github.com/himmelblau-idm/himmelblau) (signiertes APT-Repo `packages.himmelblau-idm.org`, Kanal `latest`, Schlüssel E87F D8D4 … 2C42 5E03):
+
+- Anmeldebildschirm, Sperrbildschirm, sudo und Terminal mit `name@domain` und Kennwort; MFA nach den Regeln der Schule (Conditional Access), QR-Code am Anmeldebildschirm
+- Gerät tritt beim ersten Anmelden Entra ID bei (`join_type = join`), Benutzerordner wird angelegt
+- Einmalanmeldung in Edge, Chrome und Firefox (`himmelblau-sso`, Erweiterung per Richtlinie)
+- Lokale Konten (z. B. `schule`) funktionieren weiter
+
+Einrichten an der Schule: App **„Microsoft-365-Anmeldung (Admin)“** oder `sudo vs-m365-einrichten --domain schule.at [--erlaubt <Gruppen-ID>] [--admins <Gruppen-ID>]`.
+**Die Domain vor der Ausgabe an Schüler festlegen** – sonst gilt die Domain des ersten Benutzers, der sich anmeldet.
+Konfiguration: `/etc/himmelblau/himmelblau.conf`, Status: `aad-tool status`. In Entra ID muss Benutzern der Gerätebeitritt erlaubt sein.
+
 ## Fernwartung
 
 `vs-agent` (Repo fernwartung) läuft als systemd-Dienst und startet erst, wenn `/etc/virtualschool/agent.toml` mit
@@ -96,7 +112,7 @@ weil Wayland keinen unbeaufsichtigten Zugriff erlaubt. Anmeldung der Lehrkräfte
 
 - Benutzer `schule`, ohne Passwort, Hostname `virtualschool`
 - Tastatur AT (nodeadkeys), Zeitzone Europe/Vienna
-- Kein snapd. Browser: Firefox (Standard) und Microsoft Edge
+- Kein snapd. Browser: Firefox (Standard), Microsoft Edge, Google Chrome
 - Sitzung: GNOME auf Xorg (für die Fernwartung)
 
 ## Offen für den Schulbetrieb

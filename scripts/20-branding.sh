@@ -67,7 +67,7 @@ clock-show-weekday=true
 sources=[('xkb', 'at+nodeadkeys')]
 
 [org/gnome/shell]
-favorite-apps=['firefox.desktop', 'microsoft-edge.desktop', 'vs-teams.desktop', 'vs-copilot.desktop', 'org.gnome.Evolution.desktop', 'org.gnome.Nautilus.desktop', 'ai.storyteller.wordcraft.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'vs-netztest.desktop', 'org.gnome.Terminal.desktop']
+favorite-apps=['firefox.desktop', 'microsoft-edge.desktop', 'google-chrome.desktop', 'vs-teams.desktop', 'vs-copilot.desktop', 'org.gnome.Evolution.desktop', 'org.gnome.Nautilus.desktop', 'ai.storyteller.wordcraft.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'vs-netztest.desktop', 'org.gnome.Terminal.desktop']
 enabled-extensions=['ubuntu-appindicators@ubuntu.com', 'ding@rastersoft.com']
 welcome-dialog-last-shown-version='99'
 

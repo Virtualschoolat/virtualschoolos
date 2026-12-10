@@ -69,6 +69,9 @@ jobs:
           if ls pakete/vs-agent_*.deb >/dev/null 2>&1; then sudo cp pakete/vs-agent_*.deb chroot/tmp/pakete/; fi
           sudo cp scripts/26-fernwartung.sh chroot/tmp/ && sudo chroot chroot bash /tmp/26-fernwartung.sh
 
+      - name: 27 Microsoft-365-Anmeldung
+        run: sudo cp scripts/27-m365-anmeldung.sh chroot/tmp/ && sudo chroot chroot bash /tmp/27-m365-anmeldung.sh
+
       - name: 30 ISO
         run: |
           sudo bash scripts/30-iso.sh
