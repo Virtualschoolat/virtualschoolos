@@ -14,6 +14,9 @@ cp $B/logo-256.png /usr/share/pixmaps/virtualschool.png
 mkdir -p /usr/share/gnome-shell/extensions
 cp -r "$B/gnome-extension/virtualschool-start@virtualschool.at" /usr/share/gnome-shell/extensions/
 chmod -R a+rX /usr/share/gnome-shell/extensions/virtualschool-start@virtualschool.at
+# GNOME-Erweiterung „Virtualschool Uhr“: Uhrzeit und Datum unten links auf dem Hintergrund
+cp -r "$B/gnome-extension/virtualschool-uhr@virtualschool.at" /usr/share/gnome-shell/extensions/
+chmod -R a+rX /usr/share/gnome-shell/extensions/virtualschool-uhr@virtualschool.at
 
 # --- Systemname ---
 dpkg-divert --local --rename --add /usr/lib/os-release >/dev/null 2>&1 || true
@@ -73,7 +76,7 @@ sources=[('xkb', 'at+nodeadkeys')]
 
 [org/gnome/shell]
 favorite-apps=['firefox.desktop', 'microsoft-edge.desktop', 'google-chrome.desktop', 'vs-teams.desktop', 'vs-copilot.desktop', 'org.gnome.Evolution.desktop', 'org.gnome.Nautilus.desktop', 'ai.storyteller.wordcraft.desktop', 'libreoffice-writer.desktop', 'libreoffice-calc.desktop', 'libreoffice-impress.desktop', 'vs-crafter.desktop', 'vs-netztest.desktop', 'org.gnome.Terminal.desktop']
-enabled-extensions=['ubuntu-appindicators@ubuntu.com', 'ding@rastersoft.com', 'virtualschool-start@virtualschool.at']
+enabled-extensions=['ubuntu-appindicators@ubuntu.com', 'ding@rastersoft.com', 'virtualschool-start@virtualschool.at', 'virtualschool-uhr@virtualschool.at']
 welcome-dialog-last-shown-version='99'
 
 [org/gnome/desktop/wm/preferences]
