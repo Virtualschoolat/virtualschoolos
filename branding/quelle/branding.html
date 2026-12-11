@@ -22,7 +22,7 @@ body{font-family:"Figtree",sans-serif;color:#fff;-webkit-font-smoothing:antialia
 .secure{display:inline-block;font-family:"Caveat",cursive;font-weight:700;font-size:.72em;letter-spacing:0;color:var(--gruen);
   transform:rotate(-8deg);transform-origin:right center;margin:-.38em -.1em 0 0;white-space:nowrap;align-self:flex-end}
 
-/* Desktop-Hintergrund: Marke unten links (oben links liegen die Desktop-Symbole) */
+/* Desktop-Hintergrund: nur das Bild (Marke wird nicht mehr eingeblendet) */
 .hintergrund .marke{position:fixed;left:4.2vw;bottom:7vh;display:flex;flex-direction:column;gap:4.2vh}
 .hintergrund .logo{font-size:max(22px,1.45vw)}
 .hintergrund .leitsatz{font-size:max(54px,3.6vw)}
@@ -50,7 +50,8 @@ const logo = '<div class="logo"><img src="virtualschool-mark-weiss.svg" alt=""><
 const leitsatz = '<span class="leitsatz">make IT simple<span class="secure">and secure</span></span>';
 const m = document.getElementById("marke");
 if (art === "hintergrund") {
-  m.innerHTML = logo + '<div>' + leitsatz + '</div><div class="fuss">Virtualschool OS · Virtualschool</div>';
+  // Desktop-Hintergrund: nur das Bild, ohne Logo und Texte
+  m.innerHTML = '';
 } else if (art === "grub") {
   m.innerHTML = logo;
 } else {
