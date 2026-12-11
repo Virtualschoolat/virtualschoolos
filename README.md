@@ -25,7 +25,7 @@ Fertiges ISO (nicht im Repo, zu groß): SharePoint/OneDrive `Virtualschool_Works
 apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools librsvg2-bin
 debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse noble chroot http://archive.ubuntu.com/ubuntu/
 for d in dev dev/pts proc sys run; do mount --bind /$d chroot/$d; done
-cp /etc/resolv.conf chroot/etc/
+cp -L /etc/resolv.conf chroot/etc/   # nur für den Build; 30-iso.sh stellt auf systemd-resolved um
 cp scripts/10-packages.sh chroot/tmp/ && chroot chroot bash /tmp/10-packages.sh
 cp scripts/15-apps.sh chroot/tmp/ && chroot chroot bash /tmp/15-apps.sh
 # Optional: Crafter-Installer mitliefern

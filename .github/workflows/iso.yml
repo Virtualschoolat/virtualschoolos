@@ -49,7 +49,7 @@ jobs:
         run: |
           sudo debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse noble chroot http://archive.ubuntu.com/ubuntu/
           for d in dev dev/pts proc sys run; do sudo mount --bind /$d chroot/$d; done
-          sudo cp /etc/resolv.conf chroot/etc/
+          sudo cp -L /etc/resolv.conf chroot/etc/   # nur für den Build; 30-iso.sh stellt auf systemd-resolved um
 
       - name: 10 Pakete
         run: sudo cp scripts/10-packages.sh chroot/tmp/ && sudo chroot chroot bash /tmp/10-packages.sh
