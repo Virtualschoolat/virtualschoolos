@@ -1,0 +1,55 @@
+/* Virtualschool-Farben: Grün #99BF39, Dunkelgrün #1D2A12 / #33480F (wie Hintergrund und Bootsplash) */
+
+/* Obere Leiste */
+#panel {
+  background-color: #1d2a12;
+  background-gradient-direction: horizontal;
+  background-gradient-start: #33480f;
+  background-gradient-end: #1d2a12;
+  box-shadow: inset 0 -1px 0 rgba(153, 191, 57, 0.35);
+}
+/* In der Übersicht und am Sperrbildschirm durchsichtig lassen */
+#panel:overview,
+#panel.unlock-screen,
+#panel.login-screen {
+  background-gradient-direction: none;
+  box-shadow: none;
+}
+
+/* Startknopf: nur die Pille ist sichtbar */
+#panel .vs-start.panel-button,
+#panel .vs-start.panel-button:hover,
+#panel .vs-start.panel-button:active,
+#panel .vs-start.panel-button:checked,
+#panel .vs-start.panel-button:focus {
+  background-color: transparent;
+  box-shadow: none;
+  -natural-hpadding: 6px;
+  -minimum-hpadding: 4px;
+}
+#panel .vs-start .vs-start-box {
+  spacing: 7px;
+  padding: 1px 13px 1px 9px;
+  border-radius: 999px;
+  background-color: rgba(153, 191, 57, 0.16);
+  border: 1px solid rgba(153, 191, 57, 0.45);
+  transition-duration: 150ms;
+}
+#panel .vs-start:hover .vs-start-box,
+#panel .vs-start:focus .vs-start-box {
+  background-color: rgba(153, 191, 57, 0.30);
+  border-color: rgba(153, 191, 57, 0.75);
+}
+#panel .vs-start:active .vs-start-box,
+#panel .vs-start:checked .vs-start-box {
+  background-color: rgba(153, 191, 57, 0.45);
+  border-color: #99bf39;
+}
+#panel .vs-start .vs-start-icon {
+  icon-size: 18px;
+}
+#panel .vs-start .vs-start-label {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
