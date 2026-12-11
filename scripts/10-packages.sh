@@ -26,10 +26,13 @@ apt-get -y upgrade
 
 echo "virtualschool" > /etc/hostname
 
+# resolv.conf des Build-Hosts sichern: systemd-resolved ersetzt sie bei der Installation durch einen Symlink
+cp -L /etc/resolv.conf /tmp/resolv.conf.build
+
 apt-get install -y --no-install-recommends \
   linux-generic casper initramfs-tools systemd-sysv dbus-user-session \
   sudo locales tzdata keyboard-configuration console-setup kbd \
-  network-manager wpasupplicant iw linux-firmware intel-microcode amd64-microcode \
+  network-manager systemd-resolved wpasupplicant iw linux-firmware intel-microcode amd64-microcode \
   gdm3 gnome-shell gnome-session gnome-shell-extension-appindicator gnome-shell-extension-desktop-icons-ng \
   gnome-terminal nautilus gnome-control-center gnome-settings-daemon gnome-text-editor \
   gnome-system-monitor gnome-disk-utility gnome-calculator eog evince file-roller \
@@ -56,6 +59,10 @@ XKBVARIANT="nodeadkeys"
 XKBOPTIONS=""
 BACKSPACE="guess"
 EOF
+
+# Während des Builds weiter die DNS-Server des Build-Hosts verwenden
+# (der Symlink auf den Stub wird erst in 30-iso.sh gesetzt)
+rm -f /etc/resolv.conf && cp /tmp/resolv.conf.build /etc/resolv.conf
 
 # NetworkManager verwaltet alle Geräte
 mkdir -p /etc/NetworkManager/conf.d

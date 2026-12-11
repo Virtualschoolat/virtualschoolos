@@ -17,6 +17,9 @@ echo "Virtualschool OS 24.04 LTS amd64 ($(date +%Y%m%d))" > $I/.disk/info
 for d in run sys proc dev/pts dev; do umount -lf $C/$d 2>/dev/null || true; done
 find ./chroot/tmp ./chroot/var/lib/apt/lists -mindepth 1 -delete; find ./chroot/var/cache/apt/archives -name "*.deb" -delete
 : > $C/etc/machine-id
+# DNS im fertigen System über systemd-resolved (NetworkManager liefert die Server per DHCP);
+# die beim Build kopierte resolv.conf des Build-Hosts darf nicht ins Image
+rm -f $C/etc/resolv.conf && ln -s ../run/systemd/resolve/stub-resolv.conf $C/etc/resolv.conf
 
 mksquashfs $C $I/casper/filesystem.squashfs -comp xz -b 1M -noappend \
   -e boot/vmlinuz-$KV -e boot/initrd.img-$KV
