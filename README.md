@@ -9,7 +9,7 @@ Fertiges ISO (nicht im Repo, zu groß): SharePoint/OneDrive `Virtualschool_Works
 | Pfad | Zweck |
 |---|---|
 | `scripts/10-packages.sh` | Pakete im chroot: Kernel, casper, GNOME, LibreOffice, Wine (64+32 Bit), ping/ip, Sprache de_AT |
-| `scripts/15-apps.sh` | Firefox (Mozilla-APT), Microsoft Edge (Microsoft-APT), Teams/Outlook/Copilot als Web-Apps, Evolution (Mail, Exchange/M365), GIMP, Shotcut, Audacity, WordCraft |
+| `scripts/15-apps.sh` | Firefox (Mozilla-APT), Microsoft Edge (Microsoft-APT), Teams/Outlook/Copilot als Web-Apps, Evolution (Mail, Exchange/M365), GIMP, Shotcut, Audacity, alle 17 Crafting Apps von ArtCraft (WordCraft, PhotoCraft, VectorCraft …) |
 | `scripts/25-sitzung.sh` | Sitzungsrichtlinie: nach Leerlauf sperren oder abmelden |
 | `scripts/27-m365-anmeldung.sh` | Anmeldung mit Microsoft-365-Konten (Himmelblau): GDM, sudo, Entra-Beitritt, SSO in Edge/Chrome/Firefox; Admin-App `vs-m365-einrichten` |
 | `scripts/26-fernwartung.sh` | Xorg statt Wayland, Fernwartungsagent (`vs-agent_*.deb` aus dem Repo fernwartung) |
@@ -50,7 +50,7 @@ Workflow **„ISO bauen“** (Actions › ISO bauen › Run workflow) baut diese
 | Programm | Quelle | Hinweis |
 |---|---|---|
 | Firefox (deutsch) | Mozilla-APT `packages.mozilla.org`, Vorrang vor Ubuntus Snap-Platzhalter | Standardbrowser, Richtlinien in `/etc/firefox/policies/policies.json` |
-| WordCraft 0.18.1 | GitHub-Release `storytold/wordcraft`, Prüfsumme fest in `15-apps.sh` | natives Linux-Programm (kein Wine), inkl. `wordcraft-cli`; öffnet .docx standardmäßig. Neue Version: `WC_VER`/`WC_SHA` anpassen (SHA256SUMS.txt des Releases) |
+| Crafting Apps (17) | GitHub-Releases `storytold/<app>` (PhotoCraft, VectorCraft, FilmCraft, LightCraft, PDFCraft, EffectCraft, AniCraft, DesignCraft, FigCraft, TextureCraft, MaterialCraft, SoundCraft, WordCraft, DeckCraft, CADCraft, GridCraft, Craft Anything), Prüfsummen fest in `15-apps.sh` (`CRAFT_APPS`) | native Linux-Programme (kein Wine), eigener App-Ordner „Crafting Apps“; WordCraft öffnet .docx standardmäßig. Neue Version: Zeile in `CRAFT_APPS` anpassen (Version + sha256 aus dem Release) |
 | Google Chrome | Google-APT `dl.google.com` (nur der Schlüssel EB4C 1BFD … D38B 4796 wird übernommen) | Richtlinien in `/etc/opt/chrome/policies/managed/virtualschool.json` |
 | Microsoft Edge | Microsoft-APT `packages.microsoft.com` (Schlüssel-Fingerabdruck geprüft) | Richtlinien in `/etc/opt/edge/policies/managed/virtualschool.json` |
 | Microsoft Teams, Outlook, Copilot | Starter `vs-teams`, `vs-outlook`, `vs-copilot` | für Linux gibt es keine Desktop-Apps; Web-App als eigenes Fenster in Edge |

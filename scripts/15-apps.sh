@@ -1,6 +1,6 @@
 #!/bin/bash
 # Läuft IM chroot nach 10-packages.sh: Firefox (Mozilla-APT, ohne Snap), Microsoft Edge, Google Chrome, Teams, Outlook und Copilot (Web-App), Evolution,
-# WordCraft (natives .deb) und Medienbearbeitung (GIMP, Shotcut, Audacity)
+# alle 17 Crafting Apps von ArtCraft (native .deb, u. a. WordCraft) und Medienbearbeitung (GIMP, Shotcut, Audacity)
 set -e
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 
@@ -139,13 +139,52 @@ EOF
 # --- Medienbearbeitung: Bilder, Video, Audio ---
 apt-get install -y --no-install-recommends gimp gimp-help-de shotcut audacity ffmpeg
 
-# --- WordCraft (Textverarbeitung, natives Linux-Paket, kein Wine nötig) ---
-WC_VER=0.18.1
-WC_SHA=9b557161ded7b5973112c8c21f600fe0b0110c1a4d3151184485733c96f87e19
-WC_DEB=wordcraft-${WC_VER}-linux-x86_64.deb
-curl -fsSL -o /tmp/$WC_DEB https://github.com/storytold/wordcraft/releases/download/v${WC_VER}/$WC_DEB
-echo "$WC_SHA  /tmp/$WC_DEB" | sha256sum -c -
-apt-get install -y /tmp/$WC_DEB
-rm -f /tmp/$WC_DEB
+# --- Crafting Apps von ArtCraft (https://getartcraft.com/apps), natives Linux, kein Wine nötig ---
+# .deb aus den GitHub-Releases von github.com/storytold/<app>, SHA-256 geprüft.
+# Neue Version: Zeile anpassen (Version + sha256 aus dem Release, Feld „digest“ der Datei *-linux-x86_64.deb)
+CRAFT_APPS="
+photocraft 0.24.6 56588294050866c4918ef84c8b50f19002ee9f34f5e8e85d787da04f6b72e1c2
+vectorcraft 0.25.3 5f6833ad9c996fb77666905ea4dc7ac757a5915ad7a0992646601720d63e4ec4
+filmcraft 0.21.1 3644393db48d52ce300378ccbae477dd05d0c939b7503cd63b2c588aba8cba81
+lightcraft 0.22.0 e386b65f7a064eee76441aa1894fe41e5f840e783d3a0c7ed6b5c9638bbb7b85
+pdfcraft 0.23.2 a3bb94c645d0fa77fc948dacf21199bdd3fd9812f0d506268a97507635e344f8
+effectcraft 0.26.0 b14ea7e47d32d7445e0d107373528b619c49bccf3a9715e400b6f5632b5ee0d5
+anicraft 0.3.0 764c5950435a77f84322456edebbba76dd93e274bfce1e05e90a9ce247a28d08
+designcraft 0.22.0 f8f15868641670ca866fa065e2d414d50b9d9c452ddea4ac2a892043c242d4c7
+figcraft 0.20.0 f828022e813801f990fc06b57f1392bb4cb12b0aeb11ba9a009c2be885701a98
+texturecraft 0.7.3 560987de47b5e85fd78ca92b6b46ba2fad8259458bf505f809b029ee5044a9b3
+materialcraft 0.5.0 86ca2e9a3d1e040ed791ee696b4a3a332cb8c5592ad7310156691941a4e53d22
+soundcraft 0.21.0 8e568993a46d357abe7f943f8584d239484828f070eb2dbc6ebc2f1d9f6c750e
+wordcraft 0.21.0 139cc656e75fb1a4c945dece297877d0c24c09138f58e58a0431965ff4b7b356
+deckcraft 0.20.0 523211d540a89bf9e9750ed08dfe5b00a35a7c33e8b0fba3175d542601be58b7
+cadcraft 0.21.0 642805540e9ba9bc92aea901e7020c0f30e0843752327f41af160c5dc79b1eba
+gridcraft 0.20.0 d1ef4643993a770c53bb9b884550dd991c79ba7e8f41174750b8769c6c062958
+craft-anything 0.7.0 565658dd814e51b342c93af69190a303e72fe0941de11125b4614a39edeab4a6
+"
+CRAFT_IDS=()
+while read -r app ver sha; do
+  [ -n "$app" ] || continue
+  deb=${app}-${ver}-linux-x86_64.deb
+  curl -fsSL --retry 3 -o /tmp/$deb https://github.com/storytold/${app}/releases/download/v${ver}/$deb
+  echo "$sha  /tmp/$deb" | sha256sum -c -
+  apt-get install -y /tmp/$deb
+  pkg=$(dpkg-deb -f /tmp/$deb Package)
+  rm -f /tmp/$deb
+  for f in $(dpkg -L "$pkg" | grep -E '^/usr/share/applications/[^/]+\.desktop$'); do
+    CRAFT_IDS+=("'$(basename "$f")'")
+  done
+done <<< "$CRAFT_APPS"
+
+# Eigener Ordner „Crafting Apps“ in der App-Übersicht (dconf update folgt in 20-branding.sh)
+mkdir -p /etc/dconf/db/local.d
+CRAFT_LISTE=$(IFS=,; echo "${CRAFT_IDS[*]}")
+cat > /etc/dconf/db/local.d/10-crafting-apps <<EOF
+[org/gnome/desktop/app-folders]
+folder-children=['Utilities', 'YaST', 'Pardus', 'Crafting']
+
+[org/gnome/desktop/app-folders/folders/Crafting]
+name='Crafting Apps'
+apps=[${CRAFT_LISTE//,/, }]
+EOF
 
 apt-get clean
