@@ -1,0 +1,7 @@
+{
+  "uuid": "virtualschool-start@virtualschool.at",
+  "name": "Virtualschool Start",
+  "description": "Virtualschool-Logo mit „Start“ statt der Aktivitäten-Punkte und obere Leiste im Virtualschool-Grün.",
+  "shell-version": ["46"],
+  "url": "https://www.virtualschool.at/"
+}
