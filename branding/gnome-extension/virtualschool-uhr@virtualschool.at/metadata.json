@@ -1,0 +1,7 @@
+{
+  "uuid": "virtualschool-uhr@virtualschool.at",
+  "name": "Virtualschool Uhr",
+  "description": "Große Uhr mit Datum unten links auf dem Desktop-Hintergrund.",
+  "shell-version": ["46"],
+  "url": "https://www.virtualschool.at/"
+}

@@ -1,0 +1,20 @@
+/* Virtualschool Uhr – Farben wie Hintergrund und Leiste */
+.vs-uhr {
+  spacing: 0;
+}
+.vs-uhr-zeit {
+  font-family: "Noto Sans", sans-serif;
+  font-size: 104px;
+  font-weight: 300;
+  color: #ffffff;
+  letter-spacing: -2px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+.vs-uhr-datum {
+  font-family: "Noto Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #99bf39;
+  padding-left: 6px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
