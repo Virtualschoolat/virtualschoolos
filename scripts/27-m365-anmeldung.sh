@@ -57,7 +57,9 @@ use_etc_skel = true
 join_type = join
 EOF
 
-apt-get install -y --no-install-recommends \
+# himmelblau-apparmor bringt eigene Fassungen von Dateien unter /etc/apparmor.d/local mit (z. B. usr.sbin.cupsd),
+# die Ubuntu leer anlegt – ohne --force-confnew fragt dpkg nach und der Bau bleibt stehen
+apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confnew \
   himmelblau nss-himmelblau pam-himmelblau himmelblau-apparmor \
   himmelblau-qr-greeter himmelblau-broker himmelblau-sso himmelblau-sso-policies
 
